@@ -12,6 +12,7 @@ public class LoginFrame extends JFrame {
     private final UserDAO userDAO = new UserDAO();
     private JTextField txtUsername;
     private JPasswordField pwdPassword;
+    private JCheckBox chkShowPassword; // --- TAMBAHAN BARU ---
     private JButton btnLogin, btnKeluar;
 
     public LoginFrame() {
@@ -22,7 +23,7 @@ public class LoginFrame extends JFrame {
 
     private void initComponents() {
         setTitle("Login - SIKURSUS Desktop");
-        setSize(420, 320);
+        setSize(420, 350); // --- DIUBAH: Tinggi ditambah sedikit untuk menampung checkbox ---
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLayout(new BorderLayout(10, 10));
         getContentPane().setBackground(Color.WHITE);
@@ -42,18 +43,49 @@ public class LoginFrame extends JFrame {
         formPanel.setBackground(Color.WHITE);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(10, 20, 10, 20);
+        gbc.insets = new Insets(10, 20, 5, 20); // --- DIUBAH: Insets bawah dikurangi agar lebih rapat ---
         Font font = new Font("Tahoma", Font.PLAIN, 14);
 
-        gbc.gridx = 0; gbc.gridy = 0;
-        JLabel lblUser = new JLabel("Username:"); lblUser.setFont(font); formPanel.add(lblUser, gbc);
+        // Username
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 1;
+        JLabel lblUser = new JLabel("Username:"); 
+        lblUser.setFont(font); 
+        formPanel.add(lblUser, gbc);
+        
         gbc.gridx = 1;
-        txtUsername = new JTextField(); txtUsername.setFont(font); txtUsername.setPreferredSize(new Dimension(200, 30)); formPanel.add(txtUsername, gbc);
+        txtUsername = new JTextField(); 
+        txtUsername.setFont(font); 
+        txtUsername.setPreferredSize(new Dimension(200, 30)); 
+        formPanel.add(txtUsername, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 1;
-        JLabel lblPass = new JLabel("Password:"); lblPass.setFont(font); formPanel.add(lblPass, gbc);
+        // Password
+        gbc.gridx = 0; gbc.gridy = 1; 
+        JLabel lblPass = new JLabel("Password:"); 
+        lblPass.setFont(font); 
+        formPanel.add(lblPass, gbc);
+        
         gbc.gridx = 1;
-        pwdPassword = new JPasswordField(); pwdPassword.setFont(font); pwdPassword.setPreferredSize(new Dimension(200, 30)); formPanel.add(pwdPassword, gbc);
+        pwdPassword = new JPasswordField(); 
+        pwdPassword.setFont(font); 
+        pwdPassword.setPreferredSize(new Dimension(200, 30)); 
+        formPanel.add(pwdPassword, gbc);
+
+        // --- TAMBAHAN BARU: Checkbox Tampilkan Password ---
+        gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 2; // Span 2 kolom
+        gbc.insets = new Insets(0, 20, 15, 20);
+        chkShowPassword = new JCheckBox("Tampilkan Password");
+        chkShowPassword.setFont(font);
+        chkShowPassword.setBackground(Color.WHITE);
+        chkShowPassword.setFocusPainted(false);
+        chkShowPassword.addActionListener(e -> {
+            if (chkShowPassword.isSelected()) {
+                pwdPassword.setEchoChar((char) 0); // Tampilkan karakter asli
+            } else {
+                pwdPassword.setEchoChar('*'); // Sembunyikan dengan karakter '*'
+            }
+        });
+        formPanel.add(chkShowPassword, gbc);
+        // ----------------------------------------------------
 
         add(formPanel, BorderLayout.CENTER);
 
@@ -108,12 +140,7 @@ public class LoginFrame extends JFrame {
             dispose(); // Tutup LoginFrame
             
             // Buka Dashboard
-            SwingUtilities.invokeLater(new Runnable() {
-                @Override
-                public void run() {
-                    new DashboardFrame().setVisible(true);
-                }
-            });
+            SwingUtilities.invokeLater(() -> new DashboardFrame().setVisible(true));
 
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Tidak dapat mengakses database: " + ex.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
@@ -125,11 +152,6 @@ public class LoginFrame extends JFrame {
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                new LoginFrame().setVisible(true);
-            }
-        });
+        SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
     }
 }

@@ -25,6 +25,7 @@ public class ProfileFrame extends javax.swing.JFrame {
     private JLabel lblFotoPreview, lblFotoPath;
     private JButton btnPilihFoto, btnSimpanProfil;
     private JPasswordField pwdLama, pwdBaru, pwdKonfirmasi;
+    private JCheckBox chkTampilkanPassword; // BARU: Checkbox Tampilkan Password
     private JButton btnGantiPassword;
 
     public ProfileFrame() {
@@ -34,11 +35,11 @@ public class ProfileFrame extends javax.swing.JFrame {
     }
 
     // ==========================================
-    // 4B: LAYOUT FORM
+    // LAYOUT FORM
     // ==========================================
     private void initComponents() {
         setTitle("Profil Saya - SIKURSUS");
-        setSize(520, 640);
+        setSize(520, 680); // Tinggi ditambah sedikit untuk checkbox
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
         JPanel mainPanel = new JPanel(new GridBagLayout());
@@ -127,7 +128,13 @@ public class ProfileFrame extends javax.swing.JFrame {
         gbc.gridy = 15; gbc.gridx = 0; mainPanel.add(new JLabel("Konfirmasi Baru :"), gbc);
         gbc.gridx = 1; pwdKonfirmasi = new JPasswordField(20); mainPanel.add(pwdKonfirmasi, gbc);
 
+        // ===== BARU: CHECKBOX TAMPILKAN PASSWORD =====
         gbc.gridy = 16; gbc.gridx = 0; gbc.gridwidth = 2;
+        chkTampilkanPassword = new JCheckBox("Tampilkan Password");
+        mainPanel.add(chkTampilkanPassword, gbc);
+        gbc.gridwidth = 1;
+
+        gbc.gridy = 17; gbc.gridx = 0; gbc.gridwidth = 2;
         btnGantiPassword = new JButton("GANTI PASSWORD");
         btnGantiPassword.setBackground(new Color(0, 0, 160));
         btnGantiPassword.setForeground(Color.WHITE);
@@ -141,10 +148,19 @@ public class ProfileFrame extends javax.swing.JFrame {
         btnPilihFoto.addActionListener(e -> pilihFoto());
         btnSimpanProfil.addActionListener(e -> simpanProfil());
         btnGantiPassword.addActionListener(e -> gantiPassword());
+
+        // ===== BARU: LOGIC TAMPILKAN/SEMBUNYIKAN PASSWORD =====
+        chkTampilkanPassword.addActionListener(e -> {
+            // Jika dicentang, echo char jadi '\0' (teks biasa). Jika tidak, jadi '•'
+            char echoChar = chkTampilkanPassword.isSelected() ? '\0' : '•';
+            pwdLama.setEchoChar(echoChar);
+            pwdBaru.setEchoChar(echoChar);
+            pwdKonfirmasi.setEchoChar(echoChar);
+        });
     }
 
     // ==========================================
-    // 4C: LOGIKA LOAD & SIMPAN PROFIL
+    // LOGIKA LOAD & SIMPAN PROFIL
     // ==========================================
     private void loadProfil() {
         User sessionUser = UserSession.getCurrentUser();
@@ -163,17 +179,14 @@ public class ProfileFrame extends javax.swing.JFrame {
             return;
         }
 
-        // Info read-only
         lblInfoUsername.setText(user.getUsername());
         lblInfoRole.setText(user.getRole());
         lblInfoStatus.setText(user.isAktif() ? "AKTIF" : "NONAKTIF");
 
-        // Form Bagian A
         txtNamaLengkap.setText(user.getNamaLengkap() == null ? "" : user.getNamaLengkap());
         txtEmail.setText(user.getEmail() == null ? "" : user.getEmail());
         txtNoHp.setText(user.getNoHp() == null ? "" : user.getNoHp());
 
-        // Foto existing dari DB
         if (user.getFotoProfil() != null && !user.getFotoProfil().isEmpty()) {
             tampilkanFoto(user.getFotoProfil());
             lblFotoPath.setText(new File(user.getFotoProfil()).getName());
@@ -189,7 +202,6 @@ public class ProfileFrame extends javax.swing.JFrame {
         user.setEmail(txtEmail.getText().trim());
         user.setNoHp(txtNoHp.getText().trim());
 
-        // Jika user baru pilih foto, simpan path-nya
         if (pathFotoTerpilih != null) {
             user.setFotoProfil(pathFotoTerpilih);
         }
@@ -216,7 +228,6 @@ public class ProfileFrame extends javax.swing.JFrame {
         if (result == JFileChooser.APPROVE_OPTION) {
             File sumber = chooser.getSelectedFile();
             try {
-                // Copy ke folder images/ agar portabel
                 File folder = new File("images");
                 if (!folder.exists()) folder.mkdirs();
                 File tujuan = new File(folder, sumber.getName());
@@ -235,7 +246,6 @@ public class ProfileFrame extends javax.swing.JFrame {
         }
     }
 
-    // Helper: tampilkan thumbnail foto di lblFotoPreview
     private void tampilkanFoto(String path) {
         File f = new File(path);
         if (f.exists()) {
@@ -250,7 +260,7 @@ public class ProfileFrame extends javax.swing.JFrame {
     }
 
     // ==========================================
-    // 4D: LOGIKA GANTI PASSWORD (4 VALIDASI)
+    // LOGIKA GANTI PASSWORD (4 VALIDASI)
     // ==========================================
     private void gantiPassword() {
         if (user == null) return;
@@ -259,7 +269,6 @@ public class ProfileFrame extends javax.swing.JFrame {
         char[] baru = pwdBaru.getPassword();
         char[] konfirmasi = pwdKonfirmasi.getPassword();
 
-        // Ambil hash tersimpan dari DB
         String storedHash = profileDAO.getPasswordHash(user.getIdUser());
         if (storedHash == null) {
             JOptionPane.showMessageDialog(this,
@@ -268,7 +277,7 @@ public class ProfileFrame extends javax.swing.JFrame {
             return;
         }
 
-        // VALIDASI 1: password lama salah?
+        // VALIDASI 1
         if (!PasswordUtil.verify(lama, storedHash)) {
             JOptionPane.showMessageDialog(this,
                 "Password lama salah.",
@@ -277,7 +286,7 @@ public class ProfileFrame extends javax.swing.JFrame {
             return;
         }
 
-        // VALIDASI 2: password baru kosong?
+        // VALIDASI 2
         if (baru.length == 0) {
             JOptionPane.showMessageDialog(this,
                 "Password baru tidak boleh kosong.",
@@ -285,7 +294,7 @@ public class ProfileFrame extends javax.swing.JFrame {
             return;
         }
 
-        // VALIDASI 3: konfirmasi tidak sama?
+        // VALIDASI 3
         if (!Arrays.equals(baru, konfirmasi)) {
             JOptionPane.showMessageDialog(this,
                 "Konfirmasi password tidak sama dengan password baru.",
@@ -294,7 +303,7 @@ public class ProfileFrame extends javax.swing.JFrame {
             return;
         }
 
-        // VALIDASI 4: password baru sama dengan lama?
+        // VALIDASI 4
         if (PasswordUtil.verify(baru, storedHash)) {
             JOptionPane.showMessageDialog(this,
                 "Password baru tidak boleh sama dengan password lama.",
@@ -302,7 +311,7 @@ public class ProfileFrame extends javax.swing.JFrame {
             return;
         }
 
-        // SEMUA VALIDASI LULUS -> HASH & UPDATE
+        // SUKSES
         String hashBaru = PasswordUtil.hash(baru);
         boolean ok = profileDAO.updatePassword(user.getIdUser(), hashBaru);
 
@@ -310,10 +319,10 @@ public class ProfileFrame extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this,
                 "Password berhasil diganti. Silakan login ulang dengan password baru.",
                 "Sukses", JOptionPane.INFORMATION_MESSAGE);
-            // Reset field password
             pwdLama.setText("");
             pwdBaru.setText("");
             pwdKonfirmasi.setText("");
+            chkTampilkanPassword.setSelected(false); // Reset checkbox
         } else {
             JOptionPane.showMessageDialog(this,
                 "Gagal mengganti password.",
@@ -324,8 +333,6 @@ public class ProfileFrame extends javax.swing.JFrame {
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                // HANYA UNTUK TESTING: isi session dengan user admin.
-                // Saat final, ProfileFrame dibuka dari DashboardFrame setelah login.
                 if (!UserSession.isLoggedIn()) {
                     UserSession.setCurrentUser(
                         new ProfileDAO().getUserByUsername("admin"));
