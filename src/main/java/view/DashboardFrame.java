@@ -14,12 +14,13 @@ public class DashboardFrame extends JFrame {
     // Semua field class dideklarasikan di sini
     // ============================================================
     private JLabel lblUser, lblRole;
-    private JMenu menuMaster, menuTransaksi, menuLaporan, menuKeluar;
+    private JMenu menuMaster, menuTransaksi, menuLaporan, menuAkun, menuKeluar;
     private JMenuItem miPeserta, miInstruktur, miKursus, miKelas;
     private JMenuItem miPendaftaran, miPembayaran;
     private JMenuItem miLaporanPeserta, miLaporanPendaftaran;
+    private JMenuItem miProfilSaya;
     private JMenuItem miLogout, miTutup;
-    
+
     // Field untuk Popup Menu (WAJIB - ini yang sering terpotong)
     private JPopupMenu popupDashboard;
     private JMenuItem miTentang, miRefresh;
@@ -75,6 +76,14 @@ public class DashboardFrame extends JFrame {
         menuLaporan.add(miLaporanPendaftaran);
         menuBar.add(menuLaporan);
 
+        // ===== UAS I: MENU AKUN (BARU) =====
+        menuAkun = new JMenu("Akun");
+        menuAkun.setForeground(Color.WHITE);
+        miProfilSaya = new JMenuItem("Profil Saya");
+        menuAkun.add(miProfilSaya);
+        menuBar.add(menuAkun);
+        // ===== END UAS I MENU AKUN =====
+
         menuKeluar = new JMenu("Keluar");
         menuKeluar.setForeground(Color.WHITE);
         miLogout = new JMenuItem("Logout");
@@ -123,6 +132,12 @@ public class DashboardFrame extends JFrame {
             JOptionPane.showMessageDialog(this,
                 "Modul laporan diaktifkan pada Pertemuan 12 dengan Jaspersoft Studio.",
                 "Info Laporan", JOptionPane.INFORMATION_MESSAGE));
+
+        // ===== UAS I: EVENT PROFIL SAYA (BARU) =====
+        miProfilSaya.addActionListener(e ->
+            WindowManager.open(ProfileFrame.class, ProfileFrame::new));
+        // ===== END UAS I EVENT PROFIL SAYA =====
+
         miLogout.addActionListener(e -> miLogoutActionPerformed());
         miTutup.addActionListener(e -> miTutupActionPerformed());
 
@@ -190,6 +205,10 @@ public class DashboardFrame extends JFrame {
         miPeserta.setEnabled(true);
         menuTransaksi.setEnabled(true);
         menuLaporan.setEnabled(true);
+
+        // ===== UAS I: PROFIL SAYA TERBUKA UNTUK SEMUA ROLE (BARU) =====
+        miProfilSaya.setEnabled(true);
+        // ===== END UAS I =====
     }
 
     // ===== 3. LOAD ICON PORTABLE =====
